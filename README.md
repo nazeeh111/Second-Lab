@@ -10,7 +10,9 @@ Second Lab tests one decision at the bench. Four policies see the same acoustic 
 
 At a 14 mm bore and 500 mL, the physical-length and end-corrected models both fit the start to **0.085 dB RMS**. The thinner plate gives **12.039 dB RMS** separation. With 1 dB reserved for bias, a single-build nearest-curve decision needs projected setup SD below **3.052 dB** for the assumed 5% Gaussian error limit. That is a design constraint. Actual variation still needs ten commissioning builds on each rig.
 
-[Task interface](TASK.md) · [Build drawing](paper/assembly.png) · [Parts](hardware/parts.csv) · [Dimensions](hardware/settings.csv) · [Blinded bench protocol](BENCH.md) · [Study design](STUDY.md) · [Policy provenance](GENERATION.md)
+[Paper](paper/paper.pdf) · [LaTeX source bundle](paper/source.tar.gz) · [Evidence and build](paper/EVIDENCE.md) · [Task interface](TASK.md) · [Blinded bench protocol](BENCH.md)
+
+[Build drawing](paper/assembly.png) · [Parts](hardware/parts.csv) · [Dimensions](hardware/settings.csv) · [Operator forms](hardware/README.md) · [Study design](STUDY.md) · [Policy provenance](GENERATION.md) · [Curve data](paper/curves.csv)
 
 ## Score a frozen forecast
 
@@ -38,14 +40,23 @@ Each policy spends one assembly per case. The two agent programs came from the s
 
 ```sh
 python -m unittest -v
+python verify.py --recompute
 python run.py simulate work/replay
 python trial.py sensitivity work/panels
 python analysis.py work/panels/panels.json
 ```
 
-The legacy simulator draws only repeatable practice data. Fresh replay timestamps differ. The sensitivity run creates 32 four-case panels with 5,120 new simulated target curves per policy. [Panel results](study/panels.json) include the complete exchange matrices, per-family scores and numeric forecast digests. Floating-point reductions can vary by NumPy build. The mean X-Factor minus native loss is −0.006 nats on the thin plate and −0.175 on the wider bore. One Monte Carlo standard error is 0.003 and 0.028 respectively. The statistical unit for these errors is a whole panel.
+The legacy simulator draws only repeatable practice data. Fresh replay timestamps differ. The sensitivity run creates 32 four-case panels with 5,120 new simulated target curves per policy. [Panel results](study/panels.json) include the complete exchange matrices, per-family scores and numeric forecast digests. Floating-point reductions can vary by NumPy build. The mean X-Factor minus native loss is −0.006 nats on the thin plate and −0.175 on the wider bore. The Monte Carlo standard errors are 0.003 and 0.028 respectively, computed over whole panels. The smaller gap hides a reversal across families. Native scores better on the intermediate correction and worse on the other three.
+
+![Paired loss differences across 32 panels. Thin-plate comparisons cluster around zero. The wider-bore history increases the gap between the same two interpreters.](paper/paired.png)
+
+[Paired differences](paper/paired.csv) · [Full reference matrix](paper/cells.csv) · [Frozen revisions](paper/revisions.csv) · [All summary metrics](paper/results.json)
 
 ## Blind trials
+
+A separate blinded simulation used four shuffled cases and 160 fresh target curves. [The forecasts](blind/lock.json) and [draw commitment](study/draw.json) precede the [aggregate report](blind/report.json). X-Factor had the lowest mean log loss (0.870 nats). Native had the smallest RMSE (0.606 dB). The corresponding 90% coverages were 91.6% and 95.9%. The small difference in loss is descriptive. No external timestamp witness or second physical operator participated.
+
+The public audit checks the recorded hashes, reruns the policies from their permitted inputs and checks the report's structure and arithmetic. The blind answers are deliberately absent. Only a custodian with the separate random keys can reconstruct the hidden outcomes. The [open study](study/panels.json) is the independent reproduction path for the numerical comparison.
 
 Follow [the simulation protocol](STUDY.md) or the [physical runbook](BENCH.md). Keep source and target keys, order mappings, unreleased recordings and outcomes in `private/` on a custodian-controlled machine. The public reference is memorization-prone by design. It measures regressions across model versions. Sealed editions supply new challenges after measured saturation.
 

@@ -1,0 +1,504 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=1in,right=1in,top=.9in,bottom=.95in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[font=small,labelfont=bf,hypcap=false]{caption}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Choosing a measurement for transfer prediction in modular acoustic resonators},pdfauthor={}}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{2.5pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\emergencystretch}{1.2em}
+\renewcommand{\arraystretch}{1.09}
+\newcommand{\db}{\,\mathrm{dB}}
+\newcommand{\hz}{\,\mathrm{Hz}}
+\newcommand{\mm}{\,\mathrm{mm}}
+\newcommand{\ml}{\,\mathrm{mL}}
+\newcommand{\NLL}{\mathcal{L}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
+\newcommand{\preprint}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\input{data.tex}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Choosing a measurement for transfer prediction\\[3pt]
+in modular acoustic resonators\par}
+\end{center}
+\begin{abstract}
+A pressure response at one geometry cannot distinguish two neck-length laws
+when each has its own fitted scale. We turn this ambiguity into a one-measurement
+experiment. Four frozen policies select a probe and forecast response distributions
+on fresh assemblies. Replaying every selected observation through every interpreter
+separates the value of the measurement from its use. In a reference simulation,
+a thinner plate separates the starting models by \Gap{} dB RMS. With a 1 dB bias
+reserve, the projected setup standard deviation must be below \ReservedSD{} dB for
+a conditional 5\% error target. In the reference cases the two agent-written policies choose the same probe
+but change rank on a shared alternative history. We repeat the comparison in
+32 open simulation panels and perform a separate blinded software trial.
+The physical protocol awaits commissioning and independent replication.
+\end{abstract}
+
+\section{An ambiguity at one geometry}
+A rigid cell has a straight circular bore of radius $r$ through a plate of thickness
+$L$ and a free volume $V$. We observe the magnitude of the ratio of cavity pressure
+to external reference pressure in decibels. With lengths in metres, volume in
+cubic metres and a nominal sound speed $c=343\,\mathrm{m\,s^{-1}}$, use
+\begin{equation}
+ f_0=\frac{s c}{2\pi}\sqrt{\frac{\pi r^2}{V(L+\alpha r)}},
+ \qquad m(f)=b-10\log_{10}\!\left[(1-x^2)^2+(x/Q)^2\right],
+ \quad x=f/f_0 .
+ \label{eq:response}
+\end{equation}
+The uncorrected model uses $\alpha=0$. A standard flanged approximation takes
+$\alpha=1.7$ for the two ends together \cite{papadakis}. With independent fitted
+scales $s$, both models can match any positive $f_0$ at one geometry. The data
+identify $s^2/(L+\alpha r)$, leaving a continuum of equivalent fits. This
+ambiguity would weaken with an independently calibrated scale.
+
+\begin{center}
+\includegraphics[width=\linewidth]{response.pdf}
+\captionof{figure}{Simulated case J. Both curves use only the starting fit. Plate
+thickness changes at fixed $r=7\mm$ and $V=500\ml$. Dots show a single observation in panels A and B and
+the mean of five independent builds in panel C, all on the original apparatus. The target is withheld until after forecasts. The scorer uses
+individual curves and the revised predictions.}
+\label{fig:separation}
+\end{center}
+
+\newpage
+\section{Which probe separates the models?}
+Use $n=89$ frequencies from 80 to 520 Hz at 5 Hz spacing. At the $20\mm$
+anchor we remove the mean residual analytically to estimate $b$ for each
+$(f_0,Q)$, then refine a two-dimensional least-squares grid. Case J gives
+$f_0=\AnchorF\hz$, $Q=\AnchorQ$ and $b=\AnchorGain\db$. Both laws have
+RMS residual $\AnchorRMS\db$. For a candidate geometry $g$, the predicted
+frequency is the fitted anchor frequency times the ratio of the two
+unit-scale frequencies at $g$ and the anchor, using the same $\alpha$.
+
+Let $a$ and $b'$ denote the two curves, $\langle v,w\rangle=n^{-1}\sum_i v_iw_i$
+and $D=\|b'-a\|$ in the induced RMS norm. Our design baseline picks the probe
+maximizing $D^2$. This is a discrete, local version of the discrimination
+criterion of Atkinson and Fedorov \cite{atkinson}. Both alternatives stay fixed
+after the starting fit. The selection step does not refit the rival at each
+design or optimize a downstream predictive score.
+
+\begin{center}
+\captionof{table}{Available one-assembly probes in case J. Only p1 and p3 were
+selected. A volume change at fixed bore and plate preserves the ambiguity.}
+\begin{tabular*}{.95\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+Probe & Change & $r$ (mm) & $L$ (mm) & $V$ (mL) & $D$ (dB)\\
+\midrule
+p1 & Thin plate      & 7 & 4  & 500 & \GapA\\
+p2 & Thick plate     & 7 & 48 & 500 & \GapB\\
+p3 & Wider bore      & 9 & 20 & 500 & \GapC\\
+p4 & Smaller cavity  & 7 & 20 & 350 & \GapD\\
+p5 & Narrow, short bore & 5 & 10 & 500 & \GapE\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+The grid maxima for p1 are 380 and 240 Hz. For the unmeasured $8\mm$ plate
+the gap remains $\UnseenGap\db$. A high separation can make a model check
+easy even when further improvement in forecast accuracy is small.
+
+\subsection{A conditional bound on setup variation}
+For $D>0$, take $u=(b'-a)/D$ and classify a fresh response $y$ by the sign of
+$T=\langle y-(a+b')/2,u\rangle$. Under either exact alternative the noiseless
+margin is $D/2$. Cauchy--Schwarz gives a deterministic guarantee for every
+perturbation with RMS norm strictly below $D/2$, or $\Radius\db$ for p1.
+
+For Gaussian projected error with standard deviation $\sigma_u$ and adverse
+mean shift of at most $\beta<D/2$, the worst-case error probability and
+the largest admissible dispersion at 5\% error are
+\begin{equation}
+ P_{\max}=\Phi\!\left(-\frac{D/2-\beta}{\sigma_u}\right),\qquad
+ \sigma_{u,\max}=\frac{D/2-\beta}{\Phi^{-1}(0.95)},\qquad
+ \sigma_u^2=\frac{u^\mathsf{T}\Sigma u}{n^2}.
+ \label{eq:limit}
+\end{equation}
+Here $\Sigma$ is the covariance of full-curve errors. The limit falls from
+$\MaxSD\db$ at zero bias to $\ReservedSD\db$ at $\beta=1\db$. These are
+planning limits for one new build. No setup dispersion has been measured.
+Anchor uncertainty, model error and shared level or detuning must enter this
+budget. Treating bins as independent could give unwarranted precision.
+
+\newpage
+\section{Choosing, revising and transferring}
+Each task gives the same starting curve, nominal geometry, five allowed probes
+and four future geometries to every policy. A policy returns one probe ID.
+The coordinator obtains one curve per distinct selection. Identical choices
+receive identical data. Each interpreter receives the task and one anonymous
+history at a time and must state what it changed or retained and why.
+
+For each target the interpreter predicts the full mean and standard deviation
+of one fresh reading on each of two instruments. The four geometries
+$(r,L,V)$ in mm, mm and mL are $(7,8,500)$, $(7,34,500)$, $(9,12,500)$
+and $(7,20,400)$. None is a starting or probe geometry. Instrument A retains
+the source apparatus. Instrument B replaces the fixture, microphone pair,
+speaker and converter.
+
+\subsection{Four frozen policies}
+Two separate instances of the same host model (recorded as GPT-6) produced
+deterministic Python policies before receiving any probe history. Both had
+one submission, a five-minute ceiling, the same task, NumPy and local calculation
+tools. One also received the direct, bounded X-Factor skill \cite{skill}.
+The record contains the assignments and policy hashes. An immutable backend
+identifier, actual per-arm inference usage and independently enforced file
+isolation at authorship were unavailable. No full interactive research loop
+was run. These are four particular programs, with one generation per agent arm.
+
+\begin{description}
+\item[Native.] Select by separation in log frequency. Fit a robust damped mode,
+infer a distribution of end corrections including an atom at zero, regress
+$\log Q$ on geometry and integrate response moments by quadrature.
+\item[X-Factor.] Select a large contrast in local sensitivity to $\alpha$, with
+a penalty for peaks near the grid boundary. Integrate over frequency scale,
+end correction and two damping priors.
+\item[Design.] Maximize fixed-curve disagreement. Update a two-point prior
+at zero and 1.7 radii using the probe frequency contrast.
+\item[Physics.] Vary radius at fixed plate thickness and volume to limit changes
+in axial losses. Average a 0 to 2.5 radius grid in 0.025 increments with an
+additional 0.35 mass at zero. Both numerical baselines propagate setup
+uncertainty in frequency, loss and gain.
+\end{description}
+
+\subsection{What counts as a good forecast?}
+For a chooser $j$ and interpreter $k$, the loss on the history selected by $j$ is
+\begin{equation}
+ \NLL_{jk}=\operatorname{mean}_{c,r,g,b,i}
+ \left[\log \sigma_{jk}+\tfrac12\log(2\pi)
+ +\frac{(y-\mu_{jk})^2}{2\sigma_{jk}^2}\right].
+ \label{eq:score}
+\end{equation}
+The indices range over cases, rigs, geometries, five builds and frequencies,
+with equal weights at each level. All magnitudes are in dB. Lower loss in
+nats is better. This logarithmic score \cite{gneiting} evaluates Gaussian
+marginals, leaving joint covariance untested. Also report pooled RMSE,
+coverage and width of $\mu\pm1.644854\sigma$, and B minus A loss. Each arm is charged one measurement per case, including on cache hits.
+This charge does not measure inference or labor costs.
+
+\newpage
+\section{Fixed reference simulation}
+The simulator uses the effective length $(L+\alpha r)\,31.9/(20+7\alpha)$
+in mm. Cases J, K and M have $(\alpha,Q_0)=(1.65,8.5),(0,10),(1.25,7.5)$.
+Set $Q=Q_0(r/7)^{0.35}(L/20)^{0.08}$. K is a null for the frequency law.
+For each assembly, independent Gaussian perturbations have standard
+deviations 0.006 and 0.04 on the frequency and $Q$ multipliers, 0.26 dB
+on the overall gain and 0.08 dB on each bin. On B subtract 0.009 and 0.06
+from the multipliers and add $0.45-0.002(f-200)$ dB with $f$ in Hz.
+These are controlled perturbations chosen for simulation.
+
+\begin{center}
+\captionof{table}{Own-choice results on 120 fresh simulated curves per policy.
+Coverage is a percentage for nominal 90\% intervals. RMSE and width are in dB.
+A, B and their difference are mean log losses in nats.}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Policy & Loss & RMSE & Cover & Width & A & B & B$-$A\\
+\midrule
+\PublicRows
+\bottomrule
+\end{tabular*}
+\end{center}
+
+The native program has the smallest diagonal loss. Its intervals cover much
+more than 90\% of readings. The X-Factor policy trades a larger RMSE for
+narrower intervals. Every arm loses accuracy by the log score on B.
+A single ranking hides the role of the experiment.
+
+\begin{center}
+\captionof{table}{Mean log loss on exchanged histories. Read across a row to
+compare inference on identical observations. Read down a column to change
+the evidence at fixed inference. Three identical rows are deliberate ties.}
+\small
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Chooser $\downarrow$ / interpreter $\rightarrow$ & Native & X-Factor & Design & Physics\\
+\midrule
+\Exchange
+\bottomrule
+\end{tabular*}
+\end{center}
+
+Native, X-Factor and Design all chose p1. Physics chose p3. On p3 the two
+agent programs reverse rank. The design interpreter also does better on p3
+than p1 in this reference. The loss for fixed alternatives can be sensitive
+to a model between the two choices.
+
+\begin{center}
+\captionof{table}{Pooled target RMSE in dB. The first four columns use the
+anchor alone, with $Q$ and gain fixed. They are diagnostic comparisons outside
+the contest. The last column includes the native update after p1.}
+\small
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Case & $\alpha=0$ & 1.5 & 1.6434 & 1.7 & Native after probe\\
+\midrule
+\FixedRows
+\bottomrule
+\end{tabular*}
+\end{center}
+
+In J the native mean correction after p1 is \JCorrection{} radii. In K it places
+\KRetention{} probability on zero. The positive control recovers a planted, familiar
+effect. Retaining the original length law is useful when the correction vanishes.
+\newpage
+\section{Repeated simulation with paired measurements}
+We simulated 32 independent panels of four shuffled cases each. The full null has $\alpha=0$ and constant
+$Q_0=9$ before setup perturbations. The remaining cases have $Q_0=9$ with
+the geometry dependence of Section~4. The orifice coefficient $1.6434$ uses
+twice the long-orifice value $0.8217$ \cite{orifice}. The intermediate case
+uses $1.25$. A compound stress case uses $1.7$ and adds a B-only response
+$2/[1+((f-290)/17)^2]$ dB. Both the coefficient and the B response change relative to the orifice
+case. Each four-geometry target block shares a random gain with SD $0.15\db$ within a case and instrument.
+
+\begin{center}
+\captionof{table}{Thirty-two panels, 5,120 fresh synthetic target curves per
+policy. SE is the Monte Carlo standard error of mean loss over panels. The
+other units match Table~2. Public seeds make this a sensitivity analysis.}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+Policy & Loss & SE & RMSE & Cover & Width & A & B & B$-$A\\
+\midrule
+\PanelRows
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\begin{center}
+\includegraphics[width=.93\linewidth]{paired.pdf}
+\captionof{figure}{The two agent interpreters compared on identical histories.
+Each dot represents one four-case panel. Diamonds show the mean paired
+difference with bars of two Monte Carlo standard errors. Vertical offsets
+separate nearby points. Negative values favor the X-Factor interpreter.}
+\end{center}
+
+The paired difference (X-Factor minus native, mean $\pm$ one Monte Carlo SE)
+is $\DiffShort$ nats after p1 and $\DiffWide$ after p3. The mean gap narrows on p1, where the two-SE range includes zero.
+This average hides a reversal. Native has lower loss in the intermediate case
+and higher loss in the other three families. The SEs describe new measurements
+at fixed policies, with no resampling of the programs themselves.
+
+\begin{center}
+\captionof{table}{Mean loss by generating family, one probe per policy and case.}
+\small
+\begin{tabular*}{.9\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Family & Native & X-Factor & Design & Physics\\
+\midrule
+\FamilyRows
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\newpage
+\section{Blinded software trial and physical handoff}
+For a separate four-case trial the custodian commits the input generator's
+private key by hash and seals the choices. After the selected probes, fresh
+processes produce all conditional forecasts from the permitted inputs. The
+lock commits the complete 89-bin means and standard deviations, history IDs,
+revisions, interventions, code and rule. A separate 256-bit target key is
+created only after validation of the stored receipt. Its digest is recorded
+before simulating any target. The scorer never calls an agent. This tests
+temporal ordering and data separation for reviewed policies on one host.
+It cannot certify operating-system isolation, an honest clock or a disinterested
+custodian.
+
+\begin{center}
+\captionof{table}{Separate blinded simulation, 160 fresh target curves. Units
+match Table~2. Individual outcomes, random keys and per-case scores stay
+private. The public report contains aggregate scores and commitments.}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Policy & Loss & RMSE & Cover & Width & A & B & B$-$A\\
+\midrule
+\TrialRows
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\begin{center}
+\captionof{table}{Exchange matrix for the separate blinded simulation.
+A tied probe is measured once. Identical rows carry no extra information.}
+\small
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Chooser $\downarrow$ / interpreter $\rightarrow$ & Native & X-Factor & Design & Physics\\
+\midrule
+\TrialMatrix
+\bottomrule
+\end{tabular*}
+\end{center}
+
+In the blind draw the X-Factor program achieves the lowest log loss and
+the native program the lowest RMSE. Their losses differ by only 0.006 nats.
+The comparison concerns these policies alone.
+
+\subsection{Commissioning is a separate experiment}
+Machine a rigid $80\mm$ internal-diameter cylinder with a sealed piston and
+interchangeable $120\mm$ square front plates. Set the measured free volume
+to within 0.5\%, accounting for sensor ports. A $500\ml$ ideal cylinder
+has depth $99.47\mm$. Locate the source on axis $600\mm$ from the outer
+face, a reference microphone $35\mm$ off axis and $5\mm$ in front, and the
+second microphone flush with the piston. With $k=2\pi f/c$ at 520 Hz, the maximum $kr$ is
+about 0.086 but $k$ times the anchor depth approaches 0.95. Finite cavity
+effects therefore merit a check \cite{losses}.
+
+Fit a separate anchor and obtain ten independent p1 builds on each rig.
+Project each full response as in Eq.~\eqref{eq:limit}. Under independent
+normal errors the one-sided 95\% upper confidence bound on projected SD is
+$s_T\sqrt{9/\chi^2_{9,0.05}}$, where $\chi^2_{9,0.05}=3.3251$
+\cite{nist}. In J this requires sample SD below $\SampleLimit\db$ with
+the 1 dB reserve. Recompute the bound for each actual anchor. Require mean
+curve RMS within 1 dB of a candidate as a separate diagnostic. This does
+not certify the bias bound. Suspend this screen if normality or independence
+fails.
+
+\newpage
+\section{What would constitute physical evidence?}
+Bracket every observation with equal-pressure calibrations. Drive a
+phase-coded multisine for six one-second periods at 48 kHz and discard two
+settling periods. For each bracket member $j$, average
+$20\log_{10}|P_{\rm cav}/P_{\rm ref}|$ over the four remaining periods to
+obtain $R_j(f)$. Use $R_{\rm cell}-(R_{\rm pre}+R_{\rm post})/2$.
+Reject clipping, weak or unstable tones, poor adjacent-bin signal-to-noise
+ratio and calibration drift above 0.5 dB in any bin.
+
+Operator 1 supplies the anchor and selected probes. Only after a witnessed
+forecast lock does operator 2 receive coded kits and randomized tickets.
+Draw stock without replacement. Each of five blocks contains every target
+once on each rig. Require a fixed sentinel on each rig before and after
+each block. Abort for shifts above 0.5 dB RMS or 1\% in fitted frequency,
+including drift relative to the first block. Archive all attempts and signed
+logs. Report the five paired block differences without treating frequency
+bins as independent trials.
+
+An operator 1 repeat on A is same-bench evidence. Operator 2 on A tests a
+new builder, and B adds an apparatus change with the builder held fixed.
+Independent replication requires separately sourced hardware, a second site
+and an independently witnessed repeat of the complete round. No physical
+recording or replication was available here. The distributed audio is a
+digital signal-processing test.
+
+\subsection{Scope and reproducibility}
+Simulated optics experiments probe calibration under imperfect instruments
+\cite{optics}, laboratory twins ground designed actions in records
+\cite{twins}, and physical color formulation enables repeated optimization
+campaigns \cite{color}. Our narrower task measures a distribution under
+intervention and exchanges the evidence between policies. A finite menu
+omits open-ended apparatus design. The generator shares structure with the
+fitted models. The pressure ratio can confound incident pressure with
+reradiation. Investigate microphone loading, leakage, nonlinear drive,
+thermal and viscous losses, boundary geometry and room modes before
+attributing a residual to new physics. Resonator arrangement in ducts
+\cite{arrangement} motivates a future coupled task with a different observable.
+
+Retain the fixed tasks across model changes. After two successive generations
+reach a measured repeatability floor within 10\% on two independently
+witnessed rounds with 85--95\% coverage, audit interval widths and add a
+sealed challenge. Preserve the old results regardless of the winner.
+The simulated study establishes no such floor and no new acoustic law.
+
+\paragraph{Data and code.}
+In the accompanying repository, \texttt{replay.py} scores the frozen public
+forecast. \texttt{trial.py sensitivity} regenerates the 32 panels, and
+\texttt{paper.py} reconstructs the tables and figures. The public reference
+lock was recorded at \RefTime{} UTC (\texttt{\RefID}). The separate lock
+was recorded at \LockTime{} UTC (\texttt{\LockID}) and the private draw at
+\DrawTime{} UTC. These are local clock records and SHA-256 prefixes.
+Only the custodian can replay the private outcomes. The public verification
+checks receipt integrity, ordering and aggregate consistency.
+
+\newpage
+\section*{Supplementary comparison}
+\begin{center}
+\captionof{table}{Full exchange matrix over the 32 sensitivity panels.
+Every entry is the mean marginal Gaussian log loss in nats. The rows
+reproduce the actual choices, including ties.}
+\small
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Chooser $\downarrow$ / interpreter $\rightarrow$ & Native & X-Factor & Design & Physics\\
+\midrule
+\PanelMatrix
+\bottomrule
+\end{tabular*}
+\end{center}
+For each paired contrast the Monte Carlo error is computed from the 32
+within-panel differences $d_j$ as
+$\{\sum_j(d_j-\bar d)^2/(32\cdot31)\}^{1/2}$. This accounts for shared
+outcomes across policies within a panel. The plotted points and additional
+contrasts by interpreter are provided in \texttt{paired.csv}.
+
+\begingroup
+\small
+\begin{thebibliography}{10}
+\setlength{\itemsep}{4pt}
+\bibitem{papadakis}
+N.~M. Papadakis and G.~E. Stavroulakis.
+Tunable Helmholtz resonators using multiple necks.
+\emph{Micromachines} 14(10), 1932 (2023), Sec.~2.1.1.
+\doi{10.3390/mi14101932}.
+
+\bibitem{atkinson}
+A.~C. Atkinson and V.~V. Fedorov.
+The design of experiments for discriminating between two rival models.
+\emph{Biometrika} 62(1), 57--70 (1975).
+\doi{10.1093/biomet/62.1.57}.
+
+\bibitem{skill}
+X-Factor. Direct research skill, software revision
+\href{https://github.com/nazeeh111/X-Factor/blob/45fef7e96c6bfeaa657dfe7e4381d8e22ce9542a/.agents/skills/x-factor/SKILL.md}{\texttt{45fef7e96c6b}} (2026).
+Generation record and prompts in \texttt{GENERATION.md}.
+
+\bibitem{gneiting}
+T.~Gneiting and A.~E. Raftery.
+Strictly proper scoring rules, prediction, and estimation.
+\emph{Journal of the American Statistical Association} 102(477) (2007).
+\doi{10.1198/016214506000001437}.
+
+\bibitem{orifice}
+R.~Brand\~ao and O.~Schnitzer.
+Acoustic impedance of a cylindrical orifice (2020).
+\preprint{2001.04904}, Eq.~(1.5).
+
+\bibitem{losses}
+R.~Brand\~ao and O.~Schnitzer.
+Asymptotic modeling of Helmholtz resonators including thermoviscous effects.
+\emph{Wave Motion} 97, 102583 (2020).
+\doi{10.1016/j.wavemoti.2020.102583}.
+
+\bibitem{nist}
+NIST/SEMATECH.
+\emph{e-Handbook of Statistical Methods},
+\href{https://www.itl.nist.gov/div898/handbook/prc/section2/prc231.htm}{Sec.~7.2.3.1, Confidence interval approach}.
+Accessed 12 December 2026 UTC.
+
+\bibitem{optics}
+H.~Qian, J.~Gao, L.~Xiong, Y.~Hu, G.~Dong, Y.~Zhu, Z.~Dou and Z.~Liu.
+OpticsLab: Can LLM agents run laboratory experiments? (2026).
+\preprint{2612.13082v2}.
+
+\bibitem{twins}
+Y.~Wan and L.~Zhu.
+TwinLab-Bench: Evaluating AI scientists in agentic twins of real labs (2026).
+\preprint{2611.26248v1}.
+
+\bibitem{color}
+T.~Qin, Z.~Wu, M.~Schommer, R.~Amini-Naieni and A.~Gongora.
+A physical testbed for self-driving laboratories: Comparing Bayesian and
+agentic optimization in a minimal closed-loop color formulation task (2026).
+\preprint{2611.11690v1}.
+
+\bibitem{arrangement}
+T.~Tsuruha.
+Effect of resonator arrangement on sound transmission loss through duct
+with several resonators. \emph{Journal of the Acoustical Society of America}
+158(4, Suppl.), A150 (2025). Meeting abstract.
+\doi{10.1121/10.0040428}.
+\end{thebibliography}
+\endgroup
+\end{document}
