@@ -15,7 +15,7 @@ python bundle.py
 python bundle.py --verify
 ```
 
-For a quick build use `python paper.py` with [the committed panel records](../study/panels.json) and omit the sensitivity command. The bundler writes a new archive, extracts the four allowlisted inputs to a new directory and compiles **from the extracted files**. The verification option separately checks the committed source archive against the tree. The article uses ordinary LaTeX and PDF figures. PDF timestamps and some numerical reductions can vary between machines. To compile the archive alone, unpack it into a clean folder and run `tectonic main.tex`. The full simulation includes 32 panels. Individual panels and temporary files stay in the requested output directory.
+For a quick build use `python paper.py` with [the committed panel records](../study/panels.json) and omit the sensitivity command. The bundler writes a new archive, extracts the four allowlisted inputs to a new directory and compiles **from the extracted files**. The verification option separately checks the committed source archive against the tree. The article uses ordinary LaTeX and PDF figures. The figure scripts use Matplotlib’s bundled fonts so a fresh build does not require access to the system font inventory. PDF timestamps and some numerical reductions can vary between machines. To compile the archive alone, unpack it into a clean folder and run `tectonic main.tex`. The full simulation includes 32 panels. Individual panels and temporary files stay in the requested output directory.
 
 ## Result map
 

@@ -1,4 +1,8 @@
 """Dimensioned schematic of the nominal SL1 anchor, units mm."""
+import os
+
+# Use the distributed DejaVu fonts even on hosts without a system font inventory.
+os.environ['MPL_IGNORE_SYSTEM_FONTS'] = '1'
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
