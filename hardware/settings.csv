@@ -1,0 +1,11 @@
+id,radius_mm,bore_diameter_mm,plate_thickness_mm,volume_mL,ideal_depth_mm,uses
+anchor,7,14,20,500,99.47,"commissioning at both rigs, start, permanent sentinels"
+p1,7,14,4,500,99.47,"ten pilots per rig, eligible source"
+p2,7,14,48,500,99.47,eligible source
+p3,9,18,20,500,99.47,eligible source
+p4,7,14,20,350,69.63,eligible source
+p5,5,10,10,500,99.47,eligible source
+short,7,14,8,500,99.47,10 target kits
+long,7,14,34,500,99.47,10 target kits
+wide,9,18,12,500,99.47,10 target kits
+volume,7,14,20,400,79.58,10 target kits

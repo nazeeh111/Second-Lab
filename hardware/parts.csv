@@ -1,0 +1,13 @@
+part,quantity_per_site,nominal_specification,acceptance_or_setting
+Body and plate kits,70,"Rigid cylinder 80.00 mm ID, wall >=10 mm, useful bore depth >=120 mm, 120 mm square face plate","22 commissioning, 1 fresh start, 5 possible sources, 40 fresh targets, 2 permanent sentinels. Independent copies. Inspect ID in two axes +/-0.10 mm"
+Back piston,70,"Rigid sliding disk, two radial seals outside free volume, depth stop and flush centered pressure port","Volume within 0.5% by dimensions including port dead space"
+Neck plates,70 minimum,"Flat rigid plate, concentric cylindrical hole, sharp deburred edge, no chamfer","Radius +/-0.05 mm, thickness +/-0.10 mm. For source bodies keep all five plate settings available"
+Face seal,70,"Recessed O-ring outside active bore","No adhesive or seal intrusion. Check seating against hard stops"
+Clamp set,2,"Four equal clamps and mechanical hard stops per fixture","No plate motion or seat gap"
+Source and stand,2,"Independently calibrated linear speakers with stands isolated from fixture","Axis at 600 mm from front face. Verify reduced-drive linearity"
+Reference microphone and jig,2,"Matched pressure capsule plus repeatable positioning jig","35 mm radial and 5 mm forward of exterior plane, each +/-0.5 mm"
+Cavity microphone,2,"Matched pressure capsule on piston axis","Tip flush. Check loading and repeat reversed coupler ports"
+Coupler,2,"Equal-pressure two-port calibration coupler","Check port equality by reversing capsules"
+Interface,2,"Simultaneous two-channel 48 kHz ADC and DAC on one clock, 16-bit PCM capture","No AGC or effects, separate converter for B"
+Metrology,1 set per operator,"Bore gauge, calipers, depth gauge, feeler gauges, thermometer, hygrometer","Record calibration certificates, dimensions, temperature and humidity"
+Commissioning and rejection spares,as needed,"Unscored kit stock plus bore plug and reference positioning fixtures","Separate serials and full rejection log"
