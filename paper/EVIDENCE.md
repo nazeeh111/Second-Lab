@@ -2,6 +2,28 @@
 
 The paper uses a single LaTeX entry point with a built-in bibliography. The archive has four regular files at its root, with no nested paper, custom style, network fetch, shell escape, private inputs or absolute paths. It is prepared for author review. No author name, affiliation or submission approval was inferred. Add the accountable human authors before submission. AI assistance was used for implementation, analysis, drafting and checks. An arXiv submission has not been made.
 
+## Check the released evidence
+
+Run `python verify.py` at the root of a clean Git checkout before generating
+new files. The verifier anchors the [published panels](https://github.com/nazeeh111/Second-Lab/blob/fdc0108fe7cace1e970435f464100be3b9b091e3/study/panels.json)
+and [trial receipts](https://github.com/nazeeh111/Second-Lab/blob/4a2a9f983ffa55f050bf2e0e069d3de9200693da/study/receipts.json)
+to their release hashes. It checks all four CSVs in column and row order,
+including IDs, counts and the full revision text. Numeric measurements use
+the reference scorer’s relative and absolute tolerances of `1e-11`. A
+failure exits 2 and reports the file, row and column when available.
+
+The check regenerates the TeX values in memory and compares the four
+archive members to the source tree. It does not render the PDF. Use
+`python bundle.py --verify` for a separate compilation check. Use
+`python paper.py --out work/figures` to explore a new build while
+keeping the published comparison intact.
+
+The paired loss columns use the same panel on both sides. In the first
+comparison each policy chooses its probe. In the second comparison both
+interpreters receive the wider-bore history. The blind table checks
+agreement with the published aggregate report. Only the separate custodian
+audit can check the withheld target curves.
+
 ## Build
 
 Use Python 3.13 with [the pinned packages](../requirements.txt). Run from the repository root. Tectonic needs its normal TeX resources on first use. With a populated bundle cache add `--cached` to either bundle command.

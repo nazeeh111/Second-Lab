@@ -2,10 +2,16 @@
 import argparse
 import csv
 import hashlib
+from itertools import zip_longest
+import math
+from numbers import Integral, Real
+import tarfile
 from pathlib import Path
 import subprocess
 
 import analysis
+import bundle
+import paper
 from evaluator import ARMS, canonical, digest, filehash, keys, read, require
 import replay
 import rounds
@@ -38,8 +44,65 @@ def public_paths():
     return paths
 
 
+# Published with the forecast (fdc0108) and aggregate report (4a2a9f9).
+# The computed paper summary alone cannot identify a replaced input beside it.
+PANEL_HASH = 'd0df054fbade517089d5a3a05f7471119412c22577aefbc184fb3a7f76175538'
+RECEIPT_HASH = 'd4ac6c4549adc33f6064b22487dbd4fbf2faa471036a4b27a77388f25315bb48'
+
+
+def check_csv(path, header, records):
+    """Compare identifiers literally. Allow only replay's numeric tolerance."""
+    with path.open(encoding='utf-8', newline='') as stream:
+        table = csv.reader(stream, strict=True)
+        require(next(table, None) == list(header), f'{path}: column names or order')
+        count = 0
+        for line, (actual, expected) in enumerate(zip_longest(table, records), 2):
+            where = f'{path} row {line}'
+            require(actual is not None, f'{where}: missing row')
+            require(expected is not None, f'{where}: unexpected row')
+            require(len(actual) == len(header), f'{where}: column count')
+            for name, text, value in zip(header, actual, expected, strict=True):
+                if isinstance(value, Real) and not isinstance(value, Integral):
+                    try:
+                        number = float(text)
+                    except ValueError:
+                        raise ValueError(f'{where} / {name}: expected a number') from None
+                    same = math.isfinite(number) and math.isclose(
+                        number, value, rel_tol=1e-11, abs_tol=1e-11)
+                else:
+                    same = text == str(value)
+                require(same, f'{where} / {name}: differs from the public analysis')
+            count += 1
+    return count
+
+
+def check_bundle(folder):
+    """Compare member bytes in memory. No extraction or TeX execution."""
+    with tarfile.open(folder / 'source.tar.gz', 'r:gz') as archive:
+        require(tuple(archive.getnames()) == bundle.FILES, 'source archive file list')
+        for member in archive:
+            source = (folder / member.name).read_bytes()
+            require(member.isfile() and member.size == len(source)
+                    and archive.extractfile(member).read() == source,
+                    f'source archive differs at {member.name}')
+
+
+def check_paper(folder, reference, panels, stats, blind):
+    info, task, curves, observations, rows = reference
+    revisions = paper.revision_rows()
+    tables = paper.tables(task, curves, observations, rows, panels, revisions)
+    counts = {name: check_csv(folder / name, header, data) for name, header, data in tables}
+    require((folder / 'data.tex').read_text() == paper.tex_data(info, stats, blind, revisions),
+            'data.tex differs from the public analysis')
+    check_bundle(folder)
+    return counts
+
+
 def public(recompute=False):
-    scores = replay.verify()
+    require(filehash('study/panels.json') == PANEL_HASH, 'changed published simulation panels')
+    require(filehash('study/receipts.json') == RECEIPT_HASH, 'changed published blind receipts')
+    reference = analysis.reference()  # Also verifies and scores the retired reference.
+    panels, stats = analysis.load()
     rec = read('study/receipts.json')
     keys(rec, ('plan', 'lock', 'draw', 'report'))
     public_result = trial.public_check(ROOT, rec['lock'], rec['draw'], rec['report'])
@@ -57,20 +120,16 @@ def public(recompute=False):
                     replay.compare(rounds.direct(arm, 'predict', t, cell['history']),
                                    cell['responses'][arm])
     results = read('paper/results.json')
-    with open('paper/revisions.csv', newline='') as f:
-        statements = list(csv.DictReader(f))
-    expected = [dict(case=c, probe=p, interpreter=a, revision=item['responses'][a]['revision'])
-                for c, history in replay.committed()['cases'].items()
-                for p, item in history.items() for a in ARMS]
-    require(statements == expected, 'reference revisions differ from the lock')
-    replay.compare(analysis.reference()[0], results['reference'])
-    replay.compare(analysis.load()[1], results['sensitivity'])
+    counts = check_paper(Path('paper'), reference, panels, stats, public_result)
+    replay.compare(reference[0], results['reference'])
+    replay.compare(stats, results['sensitivity'])
     require(public_result == results['blind'], 'published results')
-    require(results['source'] == dict(reference=replay.SL1, panels=filehash('study/panels.json'),
-            receipt=filehash('study/receipts.json')), 'wrong evidence')
+    require(results['source'] == dict(reference=replay.SL1, panels=PANEL_HASH,
+            receipt=RECEIPT_HASH), 'wrong evidence')
     for k, h in read('raw/synthetic/record.json')['sha256'].items():
         require(filehash('raw/synthetic/' + k + '.wav') == h, 'changed synthetic fixture')
-    print(f"Verified {len(scores['rows'])} reference scores, 32 panels and the private trial's public commitments.")
+    print('Checked', ', '.join(f'{n} rows in {name}' for name, n in counts.items()))
+    print('Verified paper data, source archive and public commitments.')
     if recompute:
         print('Replayed every blind policy choice and conditional distribution from public inputs.')
     print('Blind scores need the separate custodian audit. No private observations read.')
@@ -104,7 +163,11 @@ if __name__ == '__main__':
     parser.add_argument('--recompute', action='store_true', help='also regenerate the blind forecasts')
     parser.add_argument('--custodian', metavar='ROUND', help='local private round name for authorized audit')
     args = parser.parse_args()
-    files = public_paths()
-    receipts = public(args.recompute)
+    try:
+        files = public_paths()
+        receipts = public(args.recompute)
+    except (ValueError, OSError, KeyError, TypeError, csv.Error, tarfile.TarError, EOFError) as exc:
+        parser.error(f'{exc}. Check the published files in a clean checkout before regenerating.')
+
     if args.custodian:
         audit_private(rounds.directory(args.custodian), receipts, files)
