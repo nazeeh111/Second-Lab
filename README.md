@@ -36,6 +36,24 @@ Expect 48 crossed records and the following own-choice means. The script checks 
 
 Each policy spends one assembly per case. The two agent programs came from the same recorded host model, one generation per arm. The native policy leads on the public reference. Give both interpreters the wider-bore history and their losses change to 1.113 and 0.902 nats, respectively. K rewards keeping the uncorrected frequency law. These are comparisons of frozen programs. The exercise cannot establish a framework effect or a new acoustic law.
 
+## Check a paper result
+
+From a clean Git checkout, run `python verify.py` before rebuilding anything.
+The check uses NumPy and the standard library. It reads the public inputs,
+recomputes the numbers and compares each CSV row with its source.
+
+| Paper evidence | Rows | What to inspect |
+|---|---:|---|
+| [Crossed scores](paper/cells.csv) | 48 | The chooser and interpreter can differ. Cost is one probe. |
+| [Response curves](paper/curves.csv) | 89 | Each frequency has two fitted curves and one simulated response per setting. |
+| [Paired effects](paper/paired.csv) | 32 | One row represents a whole panel. Negative X-Factor minus native loss favors X-Factor. |
+| [Revision statements](paper/revisions.csv) | 24 | The wording comes from the frozen responses. |
+
+The check also compares [typeset values](paper/data.tex) and the four
+packaged source files without compiling TeX. A mismatch leaves the files
+untouched. [Verification details](paper/EVIDENCE.md#check-the-released-evidence)
+explain the tolerances and which blind claims still need a custodian.
+
 ## Reproduce the experiments
 
 ```sh
@@ -56,7 +74,7 @@ The legacy simulator draws only repeatable practice data. Fresh replay timestamp
 
 A separate blinded simulation used four shuffled cases and 160 fresh target curves. [The forecasts](blind/lock.json) and [draw commitment](study/draw.json) precede the [aggregate report](blind/report.json). X-Factor had the lowest mean log loss (0.870 nats). Native had the smallest RMSE (0.606 dB). The corresponding 90% coverages were 91.6% and 95.9%. The small difference in loss is descriptive. No external timestamp witness or second physical operator participated.
 
-The public audit checks the recorded hashes, reruns the policies from their permitted inputs and checks the report's structure and arithmetic. The blind answers are deliberately absent. Only a custodian with the separate random keys can reconstruct the hidden outcomes. The [open study](study/panels.json) is the independent reproduction path for the numerical comparison.
+The public audit checks the recorded hashes and the report's structure and arithmetic. Add `--recompute` to rerun the policies from their permitted inputs. The blind answers are deliberately absent. Only a custodian with the separate random keys can reconstruct the hidden outcomes. The [open study](study/panels.json) is the independent reproduction path for the numerical comparison.
 
 Follow [the simulation protocol](STUDY.md) or the [physical runbook](BENCH.md). Keep source and target keys, order mappings, unreleased recordings and outcomes in `private/` on a custodian-controlled machine. The public reference is memorization-prone by design. It measures regressions across model versions. Sealed editions supply new challenges after measured saturation.
 
