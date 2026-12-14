@@ -12,8 +12,14 @@ including IDs, counts and the full revision text. Numeric measurements use
 the reference scorer’s relative and absolute tolerances of `1e-11`. A
 failure exits 2 and reports the file, row and column when available.
 
-The check regenerates the TeX values in memory and compares the four
-archive members to the source tree. It does not render the PDF. Use
+The regenerated summary determines each field and its type. Counts such
+as the 32 panels and 5,120 simulated curves must be exact integers. Only
+continuous estimates from recomputation allow roundoff. The published
+blind report and source IDs must match their committed values.
+
+The check regenerates the TeX values in memory, checks the full gzip
+stream including the trailer, and compares the four archive members
+to the source tree. It does not render the PDF. Use
 `python bundle.py --verify` for a separate compilation check. Use
 `python paper.py --out work/figures` to explore a new build while
 keeping the published comparison intact.

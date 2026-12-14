@@ -1,5 +1,6 @@
 """Check the released public simulation and reject altered paper exports."""
 import csv
+from copy import deepcopy
 from pathlib import Path
 import shutil
 from tempfile import TemporaryDirectory
@@ -69,6 +70,47 @@ class Publication(unittest.TestCase):
                          'panel,metric\n0,0.12,\n1,0.35\n']:
                 with self.subTest(text=text), self.assertRaises(ValueError):
                     check(text)
+
+    def test_summary_counts_types_and_shape_follow_the_recomputed_values(self):
+        expected = dict(reference=self.reference[0], sensitivity=self.statistics,
+                        blind=self.report, source=read('paper/results.json')['source'])
+        original = read('paper/results.json')
+        verify.check_summary(original, expected)
+        for value in (32.000000000001, 32.0, '32', False, None, {'value': 32}):
+            bad = deepcopy(original)
+            bad['sensitivity']['panels'] = value
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, 'sensitivity.panels'):
+                verify.check_summary(bad, expected)
+        for key, replacement in [('fresh_curves', 5120.0), ('matrix', []), ('effects', True)]:
+            bad = deepcopy(original)
+            bad['sensitivity'][key] = replacement
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, f'sensitivity.{key}'):
+                verify.check_summary(bad, expected)
+        extra = deepcopy(original)
+        extra['other'] = {}
+        with self.assertRaisesRegex(ValueError, 'results.json.other'):
+            verify.check_summary(extra, expected)
+        near = deepcopy(original)
+        near['reference']['gain'] += 1e-13
+        verify.check_summary(near, expected)
+        near['blind']['diagonal']['native']['nll'] += 1e-13
+        with self.assertRaisesRegex(ValueError, 'blind.diagonal.native.nll'):
+            verify.check_summary(near, expected)
+
+    def test_trailer_must_be_present_and_match_the_tar(self):
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp)/'paper'
+            shutil.copytree('paper', folder)
+            path = folder/'source.tar.gz'
+            original = path.read_bytes()
+            for mutated in (original[:-8], original[:-1]+bytes([original[-1] ^ 1]),
+                            original[:-8]+bytes([original[-8] ^ 1])+original[-7:]):
+                path.write_bytes(mutated)
+                with self.assertRaisesRegex(ValueError, 'source.tar.gz'):
+                    verify.check_bundle(folder)
+                self.assertEqual(path.read_bytes(), mutated)
+            path.write_bytes(original)
+            verify.check_bundle(folder)
 
     def test_stale_typesetting_or_source_package(self):
         with TemporaryDirectory() as tmp:

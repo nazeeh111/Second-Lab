@@ -1,11 +1,14 @@
 """Verify the release boundary. Public checks never import or read the private draws."""
 import argparse
 import csv
+import gzip
 import hashlib
+from io import BytesIO
 from itertools import zip_longest
 import math
 from numbers import Integral, Real
 import tarfile
+import zlib
 from pathlib import Path
 import subprocess
 
@@ -32,7 +35,7 @@ def public_paths():
     require(paths and Path('verify.py') in paths, 'run in a release checkout')
     for p in paths:
         require(not p.is_symlink() and p.is_file() and p.resolve().is_relative_to(Path.cwd()),
-                'unsafe tracked file')
+                f'{p}: missing or unsafe tracked file')
         require(not set(p.parts).intersection(FORBIDDEN)
                 and not any(name.startswith('.env.') for name in p.parts)
                 and p.suffix.lower() not in ('.pem', '.pfx', '.key', '.sqlite', '.p12', '.env'),
@@ -77,14 +80,48 @@ def check_csv(path, header, records):
 
 
 def check_bundle(folder):
-    """Compare member bytes in memory. No extraction or TeX execution."""
-    with tarfile.open(folder / 'source.tar.gz', 'r:gz') as archive:
-        require(tuple(archive.getnames()) == bundle.FILES, 'source archive file list')
-        for member in archive:
-            source = (folder / member.name).read_bytes()
-            require(member.isfile() and member.size == len(source)
-                    and archive.extractfile(member).read() == source,
-                    f'source archive differs at {member.name}')
+    """Validate the complete gzip stream and compare source members in memory."""
+    path = folder / 'source.tar.gz'
+    try:
+        # A tar reader can stop at the end of the members before gzip verifies
+        # its CRC and byte count. Finish decompressing even for a readable tar.
+        data = gzip.decompress(path.read_bytes())
+        with tarfile.open(fileobj=BytesIO(data), mode='r:') as archive:
+            require(tuple(archive.getnames()) == bundle.FILES, 'source archive file list')
+            for member in archive:
+                source = (folder / member.name).read_bytes()
+                require(member.isfile() and member.size == len(source)
+                        and archive.extractfile(member).read() == source,
+                        f'source archive differs at {member.name}')
+    except (OSError, EOFError, tarfile.TarError, zlib.error, ValueError) as exc:
+        raise ValueError(f'{path}: {exc}') from exc
+
+
+def check_summary(actual, expected, path='paper/results.json', *, exact=False):
+    """Let regenerated evidence determine types and where roundoff is allowed."""
+    if isinstance(expected, dict):
+        require(isinstance(actual, dict), f'{path}: expected an object')
+        for key, value in expected.items():
+            require(key in actual, f'{path}.{key}: missing field')
+            # The blind report and source IDs are copied from pinned records.
+            check_summary(actual[key], value, f'{path}.{key}',
+                          exact=exact or key in ('blind', 'source', 'cost'))
+        for key in actual.keys() - expected.keys():
+            raise ValueError(f'{path}.{key}: unexpected field')
+    elif isinstance(expected, list):
+        require(isinstance(actual, list) and len(actual) == len(expected),
+                f'{path}: expected {len(expected)} items')
+        for index, (item, value) in enumerate(zip(actual, expected, strict=True)):
+            check_summary(item, value, f'{path}[{index}]', exact=exact)
+    elif isinstance(expected, Integral) and not isinstance(expected, bool):
+        require(type(actual) is int and actual == expected, f'{path}: expected integer {expected}')
+    elif isinstance(expected, Real) and not isinstance(expected, bool) and not exact:
+        require(type(actual) in (int, float) and math.isfinite(actual)
+                and math.isclose(actual, expected, rel_tol=1e-11, abs_tol=1e-11),
+                f'{path}: measurement differs from public analysis')
+    else:
+        require(type(actual) is type(expected) and actual == expected,
+                f'{path}: differs from released value')
 
 
 def check_paper(folder, reference, panels, stats, blind):
@@ -121,11 +158,9 @@ def public(recompute=False):
                                    cell['responses'][arm])
     results = read('paper/results.json')
     counts = check_paper(Path('paper'), reference, panels, stats, public_result)
-    replay.compare(reference[0], results['reference'])
-    replay.compare(stats, results['sensitivity'])
-    require(public_result == results['blind'], 'published results')
-    require(results['source'] == dict(reference=replay.SL1, panels=PANEL_HASH,
-            receipt=RECEIPT_HASH), 'wrong evidence')
+    expected = dict(reference=reference[0], sensitivity=stats, blind=public_result,
+                    source=dict(reference=replay.SL1, panels=PANEL_HASH, receipt=RECEIPT_HASH))
+    check_summary(results, expected)
     for k, h in read('raw/synthetic/record.json')['sha256'].items():
         require(filehash('raw/synthetic/' + k + '.wav') == h, 'changed synthetic fixture')
     print('Checked', ', '.join(f'{n} rows in {name}' for name, n in counts.items()))
@@ -166,7 +201,7 @@ if __name__ == '__main__':
     try:
         files = public_paths()
         receipts = public(args.recompute)
-    except (ValueError, OSError, KeyError, TypeError, csv.Error, tarfile.TarError, EOFError) as exc:
+    except (ValueError, OSError, KeyError, TypeError, csv.Error, OverflowError) as exc:
         parser.error(f'{exc}. Check the published files in a clean checkout before regenerating.')
 
     if args.custodian:
