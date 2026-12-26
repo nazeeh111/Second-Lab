@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata from this file."
+title: "Second-Lab"
+type: software
+authors:
+  - family-names: "Abdul-Hadi"
+    given-names: "Nazeeh"
+    orcid: "https://orcid.org/0009-0002-8713-2577"
+repository-code: "https://github.com/nazeeh111/Second-Lab"
+version: "1.0.0"
+license: MIT
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25341490"
+    description: "Zenodo version DOI: Choosing a measurement for transfer prediction in modular acoustic resonators"
+  - type: doi
+    value: "10.5281/zenodo.25341489"
+    description: "Zenodo concept DOI: Choosing a measurement for transfer prediction in modular acoustic resonators"
